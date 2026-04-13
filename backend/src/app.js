@@ -5,6 +5,7 @@ const pinoHttp = require('pino-http');
 const logger = require('./config/logger');
 const { errorHandler } = require('./middleware/errorHandler');
 const rateLimitMiddleware = require('./config/rateLimit');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 
@@ -12,6 +13,8 @@ app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
 app.use(express.json());
 app.use(pinoHttp({ logger }));
 app.use(rateLimitMiddleware);
+app.use('/api/auth', authRoutes);
+
 
 // routes will be added here in next feature branches
 app.get('/api/health', (req, res) => {
