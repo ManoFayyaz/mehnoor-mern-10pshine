@@ -4,25 +4,49 @@ const { AppError } = require('../middleware/errorHandler');
 const logger = require('../config/logger');
 
 const authService = {
-  async register({ name, email, password }) {
-    const existingUser = await User.findOne({ email });
+  async register({ name, username, email, password }) {
+  // 1. Build a dynamic search array
+  const searchConditions = [];
+  if (email) searchConditions.push({ email });
+  if (username) searchConditions.push({ username });
+
+  // 2. Only check for existing users if we have an email or username to check
+  if (searchConditions.length > 0) {
+    const existingUser = await User.findOne({ $or: searchConditions });
+
     if (existingUser) {
-      throw new AppError('Email already registered', 409);
+      // Determine which field caused the conflict
+      const isEmailConflict = email && existingUser.email === email;
+      const field = isEmailConflict ? 'Email' : 'Username';
+      throw new AppError(`${field} already registered`, 409);
+    }
+  }
+
+  // 3. Create the user
+  const user = await User.create({ name, email, username, password });
+  
+  logger.info({ userId: user._id }, 'User registered successfully');
+
+  return {
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    username: user.username,
+    createdAt: user.createdAt,
+  };
+},
+
+  async login({ email, username, password }) {
+    let user;
+    
+    if (email) {
+      user = await User.findOne({ email }).select('+password');
+    } else if (username) {
+      user = await User.findOne({ username }).select('+password');
+    } else {
+      throw new AppError('Please provide email or username', 400);
     }
 
-    const user = await User.create({ name, email, password });
-    logger.info({ userId: user._id }, 'User registered successfully');
-
-    return {
-      id: user._id,
-      name: user.name,
-      email: user.email,
-      createdAt: user.createdAt,
-    };
-  },
-
-  async login({ email, password }) {
-    const user = await User.findOne({ email }).select('+password');
     if (!user) {
       throw new AppError('Invalid credentials', 401);
     }
@@ -46,10 +70,11 @@ const authService = {
         id: user._id,
         name: user.name,
         email: user.email,
+        username: user.username,
       },
     };
   },
-
+  
   async getProfile(userId) {
     const user = await User.findById(userId);
     if (!user) {
