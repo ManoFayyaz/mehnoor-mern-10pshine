@@ -1,2 +1,81 @@
 @import "tailwindcss";
 @plugin "daisyui";
+
+:root {
+  --neon-green: #39ff14;
+  --neon-green-dim: #2bc410;
+  --dark-bg: #0f0f0f;
+  --dark-card: #1a1a1a;
+  --dark-border: #2a2a2a;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--dark-bg);
+  color: #ffffff;
+  font-family: 'Inter', sans-serif;
+}
+
+.neon-text {
+  color: var(--neon-green);
+  text-shadow: 0 0 10px var(--neon-green), 0 0 20px var(--neon-green);
+}
+
+.neon-btn {
+  background: var(--neon-green);
+  color: #000000;
+  font-weight: 700;
+  transition: all 0.3s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.neon-btn:hover {
+  background: var(--neon-green-dim);
+  box-shadow: 0 0 20px rgba(57, 255, 20, 0.6);
+  transform: translateY(-2px);
+}
+
+.dark-card {
+  background-color: var(--dark-card);
+  border: 1px solid var(--dark-border);
+  border-radius: 12px;
+}
+
+.dark-input {
+  background-color: #242424;
+  border: 1px solid var(--dark-border);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  width: 100%;
+  transition: border-color 0.3s ease;
+}
+
+.dark-input:focus {
+  outline: none;
+  border-color: var(--neon-green);
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.3);
+}
+
+.dark-input::placeholder {
+  color: #555555;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--dark-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--neon-green);
+  border-radius: 3px;
+}

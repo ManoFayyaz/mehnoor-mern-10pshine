@@ -1,7 +1,8 @@
 import axios from 'axios';
+import logger from '../utils/logger';
 
 const axiosInstance = axios.create({
-  baseURL: '/api',
+  baseURL: 'http://localhost:5000/api',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -13,14 +14,32 @@ axiosInstance.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    logger.debug({ 
+      method: config.method?.toUpperCase(), 
+      url: config.url 
+    }, 'API Request');
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => {
+    logger.error({ error: error.message }, 'Request interceptor error');
+    return Promise.reject(error);
+  }
 );
 
 axiosInstance.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    logger.debug({ 
+      status: response.status, 
+      url: response.config.url 
+    }, 'API Response');
+    return response;
+  },
   (error) => {
+    logger.error({ 
+      status: error.response?.status,
+      url: error.config?.url,
+      message: error.response?.data?.message 
+    }, 'API Error');
     if (error.response?.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
