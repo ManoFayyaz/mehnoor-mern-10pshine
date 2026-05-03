@@ -5,7 +5,8 @@ import { useAuth } from '../context/AuthContext';
 import { notesApi } from '../api/notesApi';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import logger from '../utils/logger';
-import NoteEditor from '../components/NoteEditor.jsx';
+import NoteEditor from '../components/NoteEditor';
+import NoteViewer from '../components/NoteViewer';
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
@@ -14,8 +15,8 @@ export default function Dashboard() {
   const [search, setSearch] = useState('');
   const [editingNote, setEditingNote] = useState(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [viewingNote, setViewingNote] = useState(null);
 
-  // Fetch notes
   const { data, isLoading, isError } = useQuery({
     queryKey: ['notes', search],
     queryFn: async () => {
@@ -24,7 +25,6 @@ export default function Dashboard() {
     },
   });
 
-  // Delete mutation
   const deleteMutation = useMutation({
     mutationFn: (id) => notesApi.deleteNote(id),
     onSuccess: () => {
@@ -38,7 +38,6 @@ export default function Dashboard() {
     },
   });
 
-  // Pin mutation
   const pinMutation = useMutation({
     mutationFn: (id) => notesApi.togglePin(id),
     onSuccess: () => {
@@ -75,6 +74,11 @@ export default function Dashboard() {
     setIsEditorOpen(false);
     setEditingNote(null);
     queryClient.invalidateQueries(['notes']);
+  };
+
+  const handleView = (note) => {
+    setViewingNote(note);
+    logger.info({ noteId: note._id }, 'Note opened for viewing');
   };
 
   const notes = data || [];
@@ -145,7 +149,6 @@ export default function Dashboard() {
           marginBottom: '2rem',
           flexWrap: 'wrap',
         }}>
-          {/* Search */}
           <div style={{ flex: 1, minWidth: '250px', position: 'relative' }}>
             <span style={{
               position: 'absolute',
@@ -177,7 +180,6 @@ export default function Dashboard() {
             />
           </div>
 
-          {/* New Note button */}
           <button
             onClick={handleNewNote}
             style={{
@@ -193,8 +195,12 @@ export default function Dashboard() {
               whiteSpace: 'nowrap',
               transition: 'all 0.3s ease',
             }}
-            onMouseEnter={(e) => e.target.style.boxShadow = '0 0 30px rgba(57,255,20,0.6)'}
-            onMouseLeave={(e) => e.target.style.boxShadow = '0 0 20px rgba(57,255,20,0.3)'}
+            onMouseEnter={(e) => {
+              e.target.style.boxShadow = '0 0 30px rgba(57,255,20,0.6)';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.boxShadow = '0 0 20px rgba(57,255,20,0.3)';
+            }}
           >
             + New Note
           </button>
@@ -321,6 +327,7 @@ export default function Dashboard() {
                   onEdit={handleEdit}
                   onDelete={handleDelete}
                   onPin={pinMutation.mutate}
+                  onView={handleView}
                 />
               ))}
             </div>
@@ -352,6 +359,7 @@ export default function Dashboard() {
                   onEdit={handleEdit}
                   onDelete={handleDelete}
                   onPin={pinMutation.mutate}
+                  onView={handleView}
                 />
               ))}
             </div>
@@ -366,6 +374,18 @@ export default function Dashboard() {
         }
       `}</style>
 
+      {/* Note Viewer Modal */}
+      {viewingNote && (
+        <NoteViewer
+          note={viewingNote}
+          onClose={() => setViewingNote(null)}
+          onEdit={(note) => {
+            setViewingNote(null);
+            handleEdit(note);
+          }}
+        />
+      )}
+
       {/* Note Editor Modal */}
       {isEditorOpen && (
         <NoteEditor
@@ -378,7 +398,7 @@ export default function Dashboard() {
 }
 
 // Note Card Component
-function NoteCard({ note, onEdit, onDelete, onPin }) {
+function NoteCard({ note, onEdit, onDelete, onPin, onView }) {
   const stripHtml = (html) => {
     const tmp = document.createElement('div');
     tmp.innerHTML = html;
@@ -394,25 +414,31 @@ function NoteCard({ note, onEdit, onDelete, onPin }) {
   };
 
   return (
-    <div style={{
-      background: '#1a1a1a',
-      border: `1px solid ${note.isPinned ? 'rgba(57,255,20,0.3)' : '#2a2a2a'}`,
-      borderRadius: '12px',
-      padding: '1.25rem',
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '0.75rem',
-      transition: 'all 0.3s ease',
-      cursor: 'pointer',
-      boxShadow: note.isPinned ? '0 0 15px rgba(57,255,20,0.1)' : 'none',
-    }}
+    <div
+      onClick={() => onView(note)}
+      style={{
+        background: '#1a1a1a',
+        border: `1px solid ${note.isPinned ? 'rgba(57,255,20,0.3)' : '#2a2a2a'}`,
+        borderRadius: '12px',
+        padding: '1.25rem',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '0.75rem',
+        transition: 'all 0.3s ease',
+        cursor: 'pointer',
+        boxShadow: note.isPinned ? '0 0 15px rgba(57,255,20,0.1)' : 'none',
+      }}
       onMouseEnter={(e) => {
         e.currentTarget.style.borderColor = '#39ff14';
         e.currentTarget.style.boxShadow = '0 0 20px rgba(57,255,20,0.15)';
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = note.isPinned ? 'rgba(57,255,20,0.3)' : '#2a2a2a';
-        e.currentTarget.style.boxShadow = note.isPinned ? '0 0 15px rgba(57,255,20,0.1)' : 'none';
+        e.currentTarget.style.borderColor = note.isPinned
+          ? 'rgba(57,255,20,0.3)'
+          : '#2a2a2a';
+        e.currentTarget.style.boxShadow = note.isPinned
+          ? '0 0 15px rgba(57,255,20,0.1)'
+          : 'none';
       }}
     >
       {/* Title */}
@@ -477,7 +503,7 @@ function NoteCard({ note, onEdit, onDelete, onPin }) {
         paddingTop: '0.75rem',
       }}>
         <button
-          onClick={() => onPin(note._id)}
+          onClick={(e) => { e.stopPropagation(); onPin(note._id); }}
           style={{
             flex: 1,
             padding: '0.5rem',
@@ -492,8 +518,9 @@ function NoteCard({ note, onEdit, onDelete, onPin }) {
         >
           {note.isPinned ? '📌 Pinned' : '📌 Pin'}
         </button>
+
         <button
-          onClick={() => onEdit(note)}
+          onClick={(e) => { e.stopPropagation(); onEdit(note); }}
           style={{
             flex: 1,
             padding: '0.5rem',
@@ -516,8 +543,9 @@ function NoteCard({ note, onEdit, onDelete, onPin }) {
         >
           ✏️ Edit
         </button>
+
         <button
-          onClick={() => onDelete(note._id)}
+          onClick={(e) => { e.stopPropagation(); onDelete(note._id); }}
           style={{
             flex: 1,
             padding: '0.5rem',
