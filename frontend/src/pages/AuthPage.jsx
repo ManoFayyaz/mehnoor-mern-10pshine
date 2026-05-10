@@ -173,7 +173,7 @@ export default function AuthPage() {
                 <input
                   type="text"
                   name="name"
-                  placeholder="John Hanks"
+                  placeholder="Mehnoor Fayyaz"
                   value={form.name}
                   onChange={handleChange}
                   required={!isLogin}
