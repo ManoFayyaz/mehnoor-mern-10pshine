@@ -37,6 +37,7 @@ router.post(
 
 router.get('/profile', authenticate, authController.getProfile);
 router.post('/logout', authenticate, authController.logout);
-
+router.put('/profile', authenticate, authController.updateProfile);
+router.delete('/profile', authenticate, authController.deleteAccount);
 module.exports = router;
 
