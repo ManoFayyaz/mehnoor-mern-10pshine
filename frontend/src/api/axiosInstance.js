@@ -40,11 +40,18 @@ axiosInstance.interceptors.response.use(
       url: error.config?.url,
       message: error.response?.data?.message 
     }, 'API Error');
-    if (error.response?.status === 401) {
+
+    const isAuthRoute = error.config?.url?.includes('/auth/login') ||
+                        error.config?.url?.includes('/auth/register');
+
+    if (error.response?.status === 401 && !isAuthRoute) {
+      // Only redirect if token expired (not on login/register)
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       window.location.href = '/';
     }
+
+    // Always reject so catch block in authApi shows toast
     return Promise.reject(error);
   }
 );

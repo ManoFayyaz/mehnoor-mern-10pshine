@@ -8,6 +8,7 @@ import logger from '../utils/logger';
 import NoteEditor from '../components/NoteEditor';
 import NoteViewer from '../components/NoteViewer';
 
+
 export default function Dashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -113,6 +114,30 @@ export default function Dashboard() {
           <span style={{ color: '#555', fontSize: '0.9rem' }}>
             Hi, <span style={{ color: '#39ff14' }}>{user?.name}</span>
           </span>
+          <button
+            onClick={() => navigate('/profile')}
+            style={{
+              padding: '0.5rem 1.25rem',
+              background: 'transparent',
+              border: '1px solid #2a2a2a',
+              borderRadius: '8px',
+              color: '#888',
+              cursor: 'pointer',
+              fontSize: '0.9rem',
+              transition: 'all 0.3s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.borderColor = '#39ff14';
+              e.target.style.color = '#39ff14';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.borderColor = '#2a2a2a';
+              e.target.style.color = '#888';
+            }}
+          >
+            👤 Profile
+          </button>
+
           <button
             onClick={handleLogout}
             style={{

@@ -60,4 +60,28 @@ export const authApi = {
       throw err;
     }
   },
+
+  updateProfile: async (data) => {
+    try {
+      logger.info('Profile update attempt');
+      const res = await axiosInstance.put('/auth/profile', data);
+      logger.info('Profile updated successfully');
+      return res;
+    } catch (err) {
+      logger.error({ error: err.response?.data?.message }, 'Profile update failed');
+      throw err;
+    }
+  },
+
+  deleteAccount: async () => {
+    try {
+      logger.info('Delete account attempt');
+      const res = await axiosInstance.delete('/auth/profile');
+      logger.info('Account deleted successfully');
+      return res;
+    } catch (err) {
+      logger.error({ error: err.response?.data?.message }, 'Delete account failed');
+      throw err;
+    }
+  },
 };
