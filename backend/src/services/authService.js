@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const Note = require('../models/Note');
 const { AppError } = require('../middleware/errorHandler');
 const logger = require('../config/logger');
 
@@ -83,6 +84,33 @@ const authService = {
     logger.info({ userId }, 'Profile fetched successfully');
     return user;
   },
+
+   async updateProfile(userId, { name }) {
+    const user = await User.findByIdAndUpdate(
+      userId,
+      { name },
+      { new: true, runValidators: true }
+    );
+    if (!user) throw new AppError('User not found', 404);
+    logger.info({ userId }, 'Profile updated successfully');
+    return {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      username: user.username,
+      createdAt: user.createdAt,
+    };
+  },
+
+  async deleteAccount(userId) {
+    const user = await User.findByIdAndDelete(userId);
+    if (!user) throw new AppError('User not found', 404);
+    await Note.deleteMany({ user: userId });
+    logger.info({ userId }, 'Account deleted successfully');
+    return true;
+  },
+
 };
+
 
 module.exports = authService;

@@ -65,6 +65,36 @@ const authController = {
       message: 'Logged out successfully',
     });
   },
+
+  async updateProfile(req, res, next) {
+    try {
+      const { name } = req.body;
+      if (!name?.trim()) throw new AppError('Name is required', 400);
+      const user = await authService.updateProfile(req.user.id, { name });
+      logger.info({ userId: req.user.id }, 'Update profile controller success');
+      res.status(200).json({
+        success: true,
+        message: 'Profile updated successfully',
+        data: user,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async deleteAccount(req, res, next) {
+    try {
+      await authService.deleteAccount(req.user.id);
+      logger.info({ userId: req.user.id }, 'Delete account controller success');
+      res.status(200).json({
+        success: true,
+        message: 'Account deleted successfully',
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
 };
 
 module.exports = authController;
