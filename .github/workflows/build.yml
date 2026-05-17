@@ -18,6 +18,23 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      - name: Install backend dependencies
+        working-directory: ./backend
+        run: npm install
+      - name: Run backend tests with coverage
+        working-directory: ./backend
+        run: npm run test:coverage
+        env:
+          JWT_SECRET: testsecret
+          NODE_ENV: test
+          LOG_LEVEL: silent
+          MONGODB_URI: mongodb://localhost:27017/test_db
+          UPSTASH_REDIS_REST_URL: http://localhost:6379
+          UPSTASH_REDIS_REST_TOKEN: testtoken
       - name: SonarQube Backend Scan
         uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602
         with:
@@ -33,6 +50,16 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      - name: Install frontend dependencies
+        working-directory: ./frontend
+        run: npm install
+      - name: Run frontend tests with coverage
+        working-directory: ./frontend
+        run: npm run test:coverage
       - name: SonarQube Frontend Scan
         uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602
         with:

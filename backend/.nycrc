@@ -1,0 +1,6 @@
+{
+  "include": ["src/**/*.js"],
+  "exclude": ["src/**/*.test.js", "node_modules/**"],
+  "reporter": ["lcov", "text"],
+  "report-dir": "./coverage"
+}
