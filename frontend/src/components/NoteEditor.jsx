@@ -346,7 +346,7 @@ export default function NoteEditor({ note, onClose }) {
                 gap: '0.5rem',
               }}
             >
-              {loading ? 'Saving...' : note?._id ? '✅ Update Note' : '🎉 Save Note'}
+              {loading ? 'Saving...' : note?._id ? ' Update Note' : ' Save Note'}
             </button>
           </div>
         </div>

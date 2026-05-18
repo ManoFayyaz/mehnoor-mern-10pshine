@@ -94,7 +94,7 @@ export default function AuthPage() {
             textShadow: '0 0 10px #39ff14, 0 0 20px #39ff14',
             marginBottom: '0.5rem',
           }}>
-            📝 NoteFlow
+              NoteFlow
           </h1>
           <p style={{ color: '#555', fontSize: '0.95rem' }}>
             {isLogin ? 'Welcome back!' : 'Create your account'}

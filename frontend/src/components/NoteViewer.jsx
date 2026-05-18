@@ -251,7 +251,7 @@ export default function NoteViewer({ note, onClose, onEdit }) {
                 alignItems: 'center',
               }}>
                 <span style={{ color: '#444', fontSize: '0.8rem' }}>
-                  📅 {formatDate(note.updatedAt)}
+                   {formatDate(note.updatedAt)}
                 </span>
                 {note.isPinned && (
                   <span style={{
@@ -262,7 +262,7 @@ export default function NoteViewer({ note, onClose, onEdit }) {
                     borderRadius: '20px',
                     border: '1px solid rgba(57,255,20,0.2)',
                   }}>
-                    📌 Pinned
+                     Pinned
                   </span>
                 )}
               </div>
@@ -390,7 +390,7 @@ export default function NoteViewer({ note, onClose, onEdit }) {
                 e.target.style.color = '#888';
               }}
             >
-              📄 Export PDF
+               Export PDF
             </button>
 
             <button
@@ -417,7 +417,7 @@ export default function NoteViewer({ note, onClose, onEdit }) {
                 e.currentTarget.style.boxShadow = '0 0 20px rgba(57,255,20,0.3)';
               }}
             >
-              ✏️ Edit Note
+               Edit Note
             </button>
           </div>
         </div>
