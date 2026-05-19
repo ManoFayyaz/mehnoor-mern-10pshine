@@ -30,8 +30,17 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Password is required'],
       minlength: [4, 'Password must be at least 4 characters'],
-      maxlength: [8, 'Password cannot exceed 8 characters'],
+      maxlength: [72, 'Password cannot exceed 8 characters'],
       select: false,
+    },
+     googleId: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+    avatar: {
+      type: String,
+      default: null,
     },
   },
   { timestamps: true }
