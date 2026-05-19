@@ -4,6 +4,18 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { authApi } from '../api/authApi';
 import logger from '../utils/logger';
+import {
+  User,
+  Mail,
+  AtSign,
+  Pencil,
+  LogOut,
+  Trash2,
+  ChevronLeft,
+  Save,
+  X,
+  AlertTriangle,
+} from 'lucide-react';
 
 export default function ProfilePage() {
   const { user, logout, login } = useAuth();
@@ -27,7 +39,7 @@ export default function ProfilePage() {
         ...user,
         name: res.data.data.name,
       });
-      toast.success('Profile updated! ✅');
+      toast.success('Profile updated! ');
       setIsEditing(false);
       logger.info('Profile updated successfully');
     } catch (err) {
@@ -88,7 +100,7 @@ export default function ProfilePage() {
             cursor: 'pointer',
           }}
         >
-          📝 NoteFlow
+           NoteFlow
         </h1>
 
         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
@@ -241,7 +253,7 @@ export default function ProfilePage() {
                   transition: 'all 0.2s ease',
                 }}
               >
-                ✏️ Edit
+                 Edit
               </button>
             )}
           </div>
@@ -322,9 +334,9 @@ export default function ProfilePage() {
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               {[
-                { label: 'Full Name', value: user?.name, icon: '👤' },
-                { label: 'Email', value: user?.email || 'Not set', icon: '📧' },
-                { label: 'Username', value: user?.username || 'Not set', icon: '🔖' },
+                { label: 'Full Name', value: user?.name, icon: <User size={20} color="#39ff14" /> },
+                { label: 'Email', value: user?.email || 'Not set', icon: <Mail size={20} color="#39ff14" /> },
+                { label: 'Username', value: user?.username || 'Not set', icon: <AtSign size={20} color="#39ff14" /> },
               ].map((item) => (
                 <div key={item.label} style={{
                   display: 'flex',
@@ -366,7 +378,7 @@ export default function ProfilePage() {
             fontWeight: '600',
             marginBottom: '0.5rem',
           }}>
-            ⚠️ Danger Zone
+             Danger Zone
           </h3>
           <p style={{
             color: '#555',
@@ -398,7 +410,7 @@ export default function ProfilePage() {
                 e.target.style.background = 'transparent';
               }}
             >
-              🗑️ Delete Account
+               Delete Account
             </button>
           ) : (
             <div style={{
