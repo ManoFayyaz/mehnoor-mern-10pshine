@@ -70,7 +70,7 @@ describe('AuthPage', () => {
 
     it('should show NoteFlow title', () => {
       renderAuthPage();
-      expect(screen.getByText('📝 NoteFlow')).toBeInTheDocument();
+      expect(screen.getByText('NoteFlow')).toBeInTheDocument();
     });
 
     it('should switch to register form when Register tab clicked', () => {
